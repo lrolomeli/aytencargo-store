@@ -1,0 +1,15 @@
+{
+  "name": "aytencargo-store",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.6.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @aytencargo/store-api --filter @aytencargo/store-web dev",
+    "build": "pnpm --filter @aytencargo/store-api build && pnpm --filter @aytencargo/store-web build",
+    "test": "pnpm --filter @aytencargo/store-api test",
+    "db:migrate": "pnpm --filter @aytencargo/store-api db:migrate",
+    "deploy": "bash infra/deploy.sh",
+    "db:up": "docker compose --env-file .env -f infra/docker-compose.yml up -d db",
+    "db:down": "docker compose --env-file .env -f infra/docker-compose.yml down"
+  }
+}

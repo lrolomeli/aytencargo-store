@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #14201d;
+  background: #f4eee3;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #f4eee3;
+  background-image:
+    radial-gradient(900px 520px at 92% -8%, rgba(28, 107, 100, 0.11), transparent 62%),
+    radial-gradient(700px 420px at 0% 0%, rgba(223, 166, 60, 0.1), transparent 58%);
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  color: #14201d;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+::selection {
+  background: #1c6b64;
+  color: #f4eee3;
+}
+
+:focus-visible {
+  outline: 2px solid #c45a35;
+  outline-offset: 3px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-3xl border border-ayten-line bg-ayten-card/85 shadow-card backdrop-blur;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ayten-ink px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ayten-paper transition-colors hover:bg-ayten-teal disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ayten-line bg-ayten-card px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ayten-ink transition-colors hover:border-ayten-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ayten-ink-soft transition-colors hover:bg-ayten-ink/5 hover:text-ayten-ink;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ayten-clay/40 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ayten-clay transition-colors hover:bg-ayten-clay hover:text-ayten-paper disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-ayten-line bg-white/70 px-4 py-3 text-sm text-ayten-ink outline-none transition placeholder:text-ayten-ink-soft/45 focus:border-ayten-teal focus:ring-4 focus:ring-ayten-teal/10;
+  }
+
+  .label {
+    @apply mb-1.5 block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ayten-ink-soft;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ayten-teal;
+  }
+
+  .pill {
+    @apply inline-flex items-center rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em];
+  }
+}
