@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { env } from '../../config/env';
+import { isDeliveryAdmin } from '../delivery/delivery.service';
 import { query, queryOne } from '../../db/client';
 import {
   authenticate,
@@ -62,6 +63,7 @@ async function getMe(userId: string) {
       displayName: profile?.display_name ?? '',
       isPlatformAdmin: false,
       emailVerified: true,
+      isDeliveryAdmin: isDeliveryAdmin(profile?.email ?? ''),
     },
     memberships: memberships.map((row) => ({
       businessId: row.business_id,

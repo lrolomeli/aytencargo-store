@@ -17,6 +17,8 @@ const slugSchema = z.object({ slug: z.string().min(1).max(80) });
 const updateSchema = z.object({
   title: z.string().trim().max(120).optional(),
   description: z.string().trim().max(2000).optional(),
+  pickupAddress: z.string().trim().max(300).optional(),
+  contactPhone: z.string().trim().max(40).optional(),
   pickupEnabled: z.boolean().optional(),
   deliveryEnabled: z.boolean().optional(),
   isPublished: z.boolean().optional(),

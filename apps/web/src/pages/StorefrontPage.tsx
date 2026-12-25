@@ -106,10 +106,11 @@ export function StorefrontPage() {
     });
   };
 
-  const addProduct = (productId: string, stock: number) => {
+  const addProduct = (productId: string, trackStock: boolean, stock: number | null) => {
+    const limit = trackStock ? (stock ?? 0) : 99;
     setCart((current) => {
       const currentQty = current[productId] ?? 0;
-      if (currentQty >= stock) return current;
+      if (currentQty >= limit) return current;
       return { ...current, [productId]: currentQty + 1 };
     });
   };
@@ -234,8 +235,9 @@ export function StorefrontPage() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {filteredProducts.map((product) => {
                 const qty = cart[product.id] ?? 0;
-                const soldOut = product.stock <= 0;
-                const lowStock = !soldOut && product.stock <= 5;
+                const soldOut = product.trackStock && (product.stock ?? 0) <= 0;
+                const lowStock =
+                  product.trackStock && !soldOut && (product.stock ?? 0) <= 5;
                 return (
                   <article
                     key={product.id}
@@ -293,7 +295,7 @@ export function StorefrontPage() {
                               )}
                           </div>
                           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ayten-ink-soft">
-                            {product.stock} disp.
+                            {product.trackStock ? `${product.stock ?? 0} disp.` : 'Disponible'}
                           </span>
                         </div>
 
@@ -315,8 +317,10 @@ export function StorefrontPage() {
                             <button
                               type="button"
                               className="grid h-8 w-8 place-items-center rounded-full text-ayten-ink hover:bg-ayten-paper-deep disabled:opacity-40"
-                              onClick={() => addProduct(product.id, product.stock)}
-                              disabled={qty >= product.stock}
+                              onClick={() => addProduct(product.id, product.trackStock, product.stock)}
+                              disabled={
+                                product.trackStock && qty >= (product.stock ?? 0)
+                              }
                               aria-label="Agregar uno"
                             >
                               <Plus size={15} />
@@ -326,7 +330,7 @@ export function StorefrontPage() {
                           <button
                             type="button"
                             className="btn-primary mt-4 w-full !py-2.5"
-                            onClick={() => addProduct(product.id, product.stock)}
+                            onClick={() => addProduct(product.id, product.trackStock, product.stock)}
                           >
                             <Plus size={15} />
                             Agregar al carrito
@@ -395,8 +399,10 @@ export function StorefrontPage() {
                         <button
                           type="button"
                           className="grid h-7 w-7 place-items-center rounded-full border border-ayten-line disabled:opacity-40"
-                          onClick={() => addProduct(product.id, product.stock)}
-                          disabled={quantity >= product.stock}
+                          onClick={() => addProduct(product.id, product.trackStock, product.stock)}
+                          disabled={
+                            product.trackStock && quantity >= (product.stock ?? 0)
+                          }
                           aria-label="Agregar uno"
                         >
                           <Plus size={13} />

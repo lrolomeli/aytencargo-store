@@ -1,4 +1,4 @@
-import type { OrderStatus } from './types';
+import type { DeliveryJobStatus, OrderStatus } from './types';
 
 export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   pending: ['confirmed', 'canceled'],
@@ -16,6 +16,13 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   preparing: 'Preparando',
   ready: 'Listo',
   out_for_delivery: 'En camino',
+  delivered: 'Entregado',
+  canceled: 'Cancelado',
+};
+
+export const DELIVERY_STATUS_LABEL: Record<DeliveryJobStatus, string> = {
+  assigned: 'Asignado',
+  picked_up: 'Recogido',
   delivered: 'Entregado',
   canceled: 'Cancelado',
 };

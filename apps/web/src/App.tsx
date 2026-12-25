@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Link, Route, Routes, useSearchParams } from 'react-router-dom';
+import { AdminCouriersPage } from './pages/AdminCouriersPage';
 import { AdminStorePage } from './pages/AdminStorePage';
 import { CheckoutPage } from './pages/CheckoutPage';
+import { CourierPage } from './pages/CourierPage';
 import { MarketplacePage } from './pages/MarketplacePage';
 import { MyOrdersPage } from './pages/MyOrdersPage';
 import { PrivacyPage } from './pages/PrivacyPage';
@@ -77,6 +79,8 @@ export function App() {
         <Route path="/platform" element={<SsoStart />} />
         <Route path="/privacidad" element={<PrivacyPage />} />
         <Route path="/mis-pedidos" element={<MyOrdersPage />} />
+        <Route path="/repartidor" element={<CourierPage />} />
+        <Route path="/admin/repartidores" element={<AdminCouriersPage />} />
         <Route path="/:slug/panel" element={<AdminStorePage />} />
         <Route path="/:slug/checkout" element={<CheckoutPage />} />
         <Route path="/:slug" element={<StorefrontPage />} />

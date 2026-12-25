@@ -5,6 +5,7 @@ interface AppSwitcherProps {
   platformUrl: string;
   catalogUrl: string;
   walletUrl: string;
+  restaurantUrl: string;
   platformBusinessId: string | null;
   businessName?: string;
   slug: string;
@@ -21,11 +22,11 @@ const ICON_PATHS: Record<string, string[]> = {
     'M4 7.5 12 11l8-3.5',
     'M12 11v9',
   ],
-  delivery: [
-    'M3 7h10v8H3z',
-    'M13 10h4l3 3v2h-7z',
-    'M6.5 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
-    'M16.5 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+  restaurant: [
+    'M6 3v8a3 3 0 0 0 6 0V3',
+    'M9 11v10',
+    'M17 3v18',
+    'M17 3c-2 2-2 5 0 7',
   ],
   store: [
     'M4 9.5 5.5 5h13L20 9.5',
@@ -65,6 +66,7 @@ export function AppSwitcher({
   platformUrl,
   catalogUrl,
   walletUrl,
+  restaurantUrl,
   platformBusinessId,
   businessName,
   slug,
@@ -97,10 +99,12 @@ export function AppSwitcher({
   const platform = platformUrl.replace(/\/+$/, '');
   const catalog = catalogUrl.replace(/\/+$/, '');
   const wallet = walletUrl.replace(/\/+$/, '');
+  const restaurant = restaurantUrl.replace(/\/+$/, '');
   const businessId = platformBusinessId ? encodeURIComponent(platformBusinessId) : null;
   const centralHref = businessId ? `${platform}/mi-negocio?negocio=${businessId}` : null;
   const catalogHref = businessId ? `${catalog}/api/auth/login?business_id=${businessId}` : null;
   const walletHref = businessId ? `${wallet}/api/auth/login?business_id=${businessId}` : null;
+  const restaurantHref = businessId ? `${restaurant}/api/auth/login?business_id=${businessId}` : null;
   const storeHref = `/${slug}/panel`;
   const tileClass = 'flex flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center transition-colors';
 
@@ -188,11 +192,19 @@ export function AppSwitcher({
               <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ayten-ink-soft">Panel</span>
             </a>
 
-            <button type="button" disabled className={`${tileClass} cursor-not-allowed opacity-55`}>
-              <AppGlyph appKey="delivery" color="#c45a35" />
-              <span className="text-xs font-semibold leading-tight text-ayten-ink">Delivery</span>
-              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ayten-ink-soft">Próximamente</span>
-            </button>
+            {restaurantHref ? (
+              <a href={restaurantHref} onClick={() => setOpen(false)} className={`${tileClass} hover:bg-white/75`}>
+                <AppGlyph appKey="restaurant" color="#dfa63c" />
+                <span className="text-xs font-semibold leading-tight text-ayten-ink">Restaurante</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ayten-ink-soft">Abrir</span>
+              </a>
+            ) : (
+              <button type="button" disabled className={`${tileClass} cursor-not-allowed opacity-55`}>
+                <AppGlyph appKey="restaurant" color="#dfa63c" />
+                <span className="text-xs font-semibold leading-tight text-ayten-ink">Restaurante</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ayten-ink-soft">Abrir</span>
+              </button>
+            )}
           </div>
         </div>
       )}

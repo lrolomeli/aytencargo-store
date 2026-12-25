@@ -4,7 +4,7 @@ import { Check, LogIn } from 'lucide-react';
 import { SiteHeader } from '../components/SiteHeader';
 import { apiFetch, ApiError } from '../lib/api';
 import { formatDate, formatMxn } from '../lib/format';
-import { ORDER_STATUS_CLASS, ORDER_STATUS_LABEL } from '../lib/order-status';
+import { DELIVERY_STATUS_LABEL, ORDER_STATUS_CLASS, ORDER_STATUS_LABEL } from '../lib/order-status';
 import type { MeResponse, Order } from '../lib/types';
 
 export function MyOrdersPage() {
@@ -131,6 +131,11 @@ export function MyOrdersPage() {
                   </p>
                   {order.status === 'pending' && (
                     <p>El negocio te contactará por WhatsApp para confirmar tu pedido.</p>
+                  )}
+                  {order.delivery && (
+                    <p className="mt-1">
+                      Repartidor: {order.delivery.courierName} · {DELIVERY_STATUS_LABEL[order.delivery.status]} · Pago directo al repartidor {formatMxn(order.delivery.feeCents)}
+                    </p>
                   )}
                 </div>
                 <p className="font-display text-2xl">{formatMxn(order.totalCents)}</p>

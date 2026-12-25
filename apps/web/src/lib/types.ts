@@ -12,6 +12,7 @@ export interface AuthUser {
   displayName: string;
   isPlatformAdmin: boolean;
   emailVerified: boolean;
+  isDeliveryAdmin: boolean;
 }
 
 export interface MeResponse {
@@ -23,6 +24,7 @@ export interface AdminBusinessResponse {
   platformUrl: string;
   catalogUrl: string;
   walletUrl: string;
+  restaurantUrl: string;
   role: 'owner' | 'admin' | 'staff';
   business: {
     id: string;
@@ -31,6 +33,8 @@ export interface AdminBusinessResponse {
     name: string;
     title: string;
     description: string;
+    pickupAddress: string;
+    contactPhone: string;
     isPublished: boolean;
     publishedAt: string | null;
     pickupEnabled: boolean;
@@ -47,17 +51,6 @@ export interface CustomerProfile {
 
 export interface ProfileResponse {
   profile: CustomerProfile | null;
-}
-
-export interface PublicStoreBusiness {
-  id: string;
-  platformBusinessId: string | null;
-  slug: string;
-  name: string;
-  title: string;
-  description: string;
-  pickupEnabled: boolean;
-  deliveryEnabled: boolean;
 }
 
 export interface StoreListItem {
@@ -97,17 +90,61 @@ export interface CatalogProduct {
   name: string;
   description: string;
   sku: string | null;
-  priceCents: number;
-  compareAtPriceCents: number | null;
-  stock: number;
   isActive: boolean;
   images: CatalogProductImage[];
+}
+
+export interface StoreProduct {
+  id: string;
+  catalogProductId: string;
+  catalogProduct: CatalogProduct | null;
+  priceCents: number;
+  compareAtPriceCents: number | null;
+  trackStock: boolean;
+  stock: number;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminStoreProductsResponse {
+  products: StoreProduct[];
+  catalogProducts: CatalogProduct[];
+}
+
+export interface PublicStoreProduct {
+  id: string;
+  storeProductId: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  name: string;
+  description: string;
+  sku: string | null;
+  priceCents: number;
+  compareAtPriceCents: number | null;
+  trackStock: boolean;
+  stock: number | null;
+  images: CatalogProductImage[];
+}
+
+export interface PublicStoreBusiness {
+  id: string;
+  platformBusinessId: string | null;
+  slug: string;
+  name: string;
+  title: string;
+  description: string;
+  pickupAddress: string;
+  contactPhone: string;
+  pickupEnabled: boolean;
+  deliveryEnabled: boolean;
 }
 
 export interface PublicStoreResponse {
   business: PublicStoreBusiness;
   categories: CatalogCategory[];
-  products: CatalogProduct[];
+  products: PublicStoreProduct[];
 }
 
 export type OrderStatus =
@@ -132,6 +169,20 @@ export interface OrderItem {
   imageUrl: string | null;
 }
 
+export type DeliveryJobStatus = 'assigned' | 'picked_up' | 'delivered' | 'canceled';
+
+export interface OrderDelivery {
+  id: string;
+  status: DeliveryJobStatus;
+  courierUserId: string;
+  courierName: string;
+  courierPhone: string;
+  feeCents: number;
+  assignedAt: string;
+  pickedUpAt: string | null;
+  deliveredAt: string | null;
+}
+
 export interface Order {
   id: string;
   code: string;
@@ -153,4 +204,46 @@ export interface Order {
   confirmedAt: string | null;
   canceledAt: string | null;
   items: OrderItem[];
+  delivery: OrderDelivery | null;
+}
+
+export interface CourierProfile {
+  userId: string;
+  name: string;
+  email: string;
+  phone: string;
+  vehicle: string;
+  feeCents: number;
+  isAvailable: boolean;
+  status: 'pending' | 'approved' | 'rejected' | 'suspended';
+  adminNotes: string;
+  createdAt: string;
+  updatedAt: string;
+  approvedAt: string | null;
+}
+
+export interface DeliveryJob {
+  id: string;
+  orderId: string;
+  orderCode: string;
+  orderStatus: string;
+  businessId: string;
+  businessName: string;
+  businessSlug: string;
+  pickupAddress: string;
+  pickupPhone: string;
+  customerName: string;
+  customerPhone: string;
+  deliveryAddress: string;
+  deliveryNotes: string | null;
+  itemsSummary: Array<{ name: string; quantity: number }>;
+  feeCents: number;
+  status: DeliveryJobStatus;
+  assignedAt: string;
+  pickedUpAt: string | null;
+  deliveredAt: string | null;
+  canceledAt: string | null;
+  courierUserId: string;
+  courierName: string;
+  courierPhone: string;
 }

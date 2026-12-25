@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Bike,
   Check,
   ClipboardList,
   Copy,
@@ -12,9 +13,12 @@ import {
   Settings,
 } from 'lucide-react';
 import { AppSwitcher } from '../components/AppSwitcher';
+import { AssignCourierModal } from '../components/AssignCourierModal';
+import { StoreProductsTab } from '../components/StoreProductsTab';
 import { apiFetch, ApiError, errorMessage } from '../lib/api';
 import { formatDate, formatMxn, normalizeWhatsAppPhone } from '../lib/format';
 import {
+  DELIVERY_STATUS_LABEL,
   ORDER_ACTION_LABEL,
   ORDER_STATUS_CLASS,
   ORDER_STATUS_LABEL,
@@ -27,7 +31,7 @@ import type {
   OrderStatus,
 } from '../lib/types';
 
-type Tab = 'pedidos' | 'ajustes';
+type Tab = 'productos' | 'pedidos' | 'ajustes';
 
 const ROLE_LABEL: Record<string, string> = {
   owner: 'Dueño',
@@ -47,15 +51,18 @@ export function AdminStorePage() {
   const { slug = '' } = useParams();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<Tab>('pedidos');
+  const [tab, setTab] = useState<Tab>('productos');
   const [statusFilter, setStatusFilter] = useState<'all' | OrderStatus>('all');
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [busyOrder, setBusyOrder] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [pickupAddress, setPickupAddress] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
   const [pickupEnabled, setPickupEnabled] = useState(true);
   const [deliveryEnabled, setDeliveryEnabled] = useState(true);
+  const [assignOrder, setAssignOrder] = useState<Order | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
   const [publishing, setPublishing] = useState(false);
 
@@ -93,6 +100,8 @@ export function AdminStorePage() {
     if (!business) return;
     setTitle(business.title);
     setDescription(business.description);
+    setPickupAddress(business.pickupAddress);
+    setContactPhone(business.contactPhone);
     setPickupEnabled(business.pickupEnabled);
     setDeliveryEnabled(business.deliveryEnabled);
   }, [business?.id]);
@@ -152,7 +161,14 @@ export function AdminStorePage() {
     try {
       await apiFetch<AdminBusinessResponse>(`/api/admin/businesses/${slug}`, {
         method: 'PATCH',
-        body: JSON.stringify({ title, description, pickupEnabled, deliveryEnabled }),
+        body: JSON.stringify({
+          title,
+          description,
+          pickupAddress,
+          contactPhone,
+          pickupEnabled,
+          deliveryEnabled,
+        }),
       });
       await queryClient.invalidateQueries({ queryKey: ['admin-business', slug] });
       setActionMessage('Ajustes de la tienda guardados');
@@ -245,10 +261,17 @@ export function AdminStorePage() {
               platformUrl={businessData.platformUrl}
               catalogUrl={businessData.catalogUrl}
               walletUrl={businessData.walletUrl}
+              restaurantUrl={businessData.restaurantUrl}
               platformBusinessId={business.platformBusinessId}
               businessName={business.name}
               slug={slug}
             />
+            {meQuery.data?.user.isDeliveryAdmin && (
+              <Link to="/admin/repartidores" className="btn-ghost">
+                <Bike size={16} />
+                Repartidores
+              </Link>
+            )}
             <a href={`/${slug}`} target="_blank" rel="noreferrer" className="btn-ghost">
               <ExternalLink size={16} />
               Ver tienda
@@ -289,6 +312,7 @@ export function AdminStorePage() {
         <nav className="mt-7 flex gap-1 overflow-x-auto border-b border-ayten-line pb-3">
           {(
             [
+              ['productos', 'Productos', Package],
               ['pedidos', 'Pedidos', ClipboardList],
               ['ajustes', 'Ajustes', Settings],
             ] as Array<[Tab, string, typeof Settings]>
@@ -312,6 +336,8 @@ export function AdminStorePage() {
             Tu rol es de solo lectura: puedes consultar pedidos, pero no cambiar su estado.
           </p>
         )}
+
+        {tab === 'productos' && <StoreProductsTab slug={slug} canEdit={canEdit} />}
 
         {tab === 'pedidos' && (
           <section className="mt-6 space-y-5">
@@ -355,7 +381,9 @@ export function AdminStorePage() {
 
             <div className="space-y-4">
               {filteredOrders.map((order) => {
-                const nextStatuses = ORDER_TRANSITIONS[order.status] ?? [];
+                const nextStatuses = (ORDER_TRANSITIONS[order.status] ?? []).filter(
+                  (status) => !(order.fulfillment === 'delivery' && status === 'out_for_delivery'),
+                );
                 return (
                   <article key={order.id} className="card p-5 md:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -418,6 +446,35 @@ export function AdminStorePage() {
                             </p>
                           )}
                         </div>
+
+                        {order.delivery && (
+                          <div className="rounded-xl border border-ayten-line bg-ayten-paper/70 p-3 text-xs leading-relaxed">
+                            <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-ayten-ink-soft">
+                              Delivery · {DELIVERY_STATUS_LABEL[order.delivery.status]}
+                            </p>
+                            <p className="mt-1 font-semibold text-ayten-ink">
+                              {order.delivery.courierName}
+                            </p>
+                            <p className="text-ayten-ink-soft">{order.delivery.courierPhone}</p>
+                            <p className="mt-1">
+                              Tarifa de envío: {formatMxn(order.delivery.feeCents)} · pago directo al repartidor
+                            </p>
+                          </div>
+                        )}
+
+                        {canEdit &&
+                          order.fulfillment === 'delivery' &&
+                          order.status === 'ready' &&
+                          !order.delivery && (
+                            <button
+                              type="button"
+                              className="btn-primary w-full !py-2.5"
+                              onClick={() => setAssignOrder(order)}
+                            >
+                              <Bike size={16} />
+                              Enviar con Delivery
+                            </button>
+                          )}
 
                         {canEdit && (
                           <div className="space-y-2 border-t border-ayten-line pt-3">
@@ -493,6 +550,35 @@ export function AdminStorePage() {
                   placeholder="Cuenta a tus clientes qué vende tu negocio, horarios o formas de entrega."
                 />
               </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label" htmlFor="store-pickup-address">Dirección de recogida</label>
+                  <input
+                    id="store-pickup-address"
+                    className="input"
+                    value={pickupAddress}
+                    onChange={(event) => setPickupAddress(event.target.value)}
+                    maxLength={300}
+                    disabled={!canEdit}
+                    placeholder="Calle, número, colonia, ciudad"
+                  />
+                </div>
+                <div>
+                  <label className="label" htmlFor="store-contact-phone">Teléfono de contacto</label>
+                  <input
+                    id="store-contact-phone"
+                    className="input"
+                    value={contactPhone}
+                    onChange={(event) => setContactPhone(event.target.value)}
+                    maxLength={40}
+                    disabled={!canEdit}
+                    placeholder="3312345678"
+                  />
+                </div>
+              </div>
+              <p className="text-xs leading-relaxed text-ayten-ink-soft">
+                La dirección de recogida y el teléfono se comparten con el repartidor cuando envías un pedido con Delivery.
+              </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="flex items-center gap-3 rounded-xl border border-ayten-line bg-white/55 px-4 py-3 text-sm">
                   <input
@@ -589,6 +675,17 @@ export function AdminStorePage() {
           </section>
         )}
       </main>
+
+      {assignOrder && (
+        <AssignCourierModal
+          slug={slug}
+          order={assignOrder}
+          onClose={() => setAssignOrder(null)}
+          onAssigned={async () => {
+            await refreshOrders();
+          }}
+        />
+      )}
     </div>
   );
 }

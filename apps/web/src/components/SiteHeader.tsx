@@ -62,6 +62,14 @@ export function SiteHeader() {
                   Mi panel
                 </Link>
               )}
+              <Link to="/repartidor" className="btn-ghost !px-2.5 !py-1.5 text-xs">
+                Repartidor
+              </Link>
+              {me?.user.isDeliveryAdmin && (
+                <Link to="/admin/repartidores" className="hidden rounded-full border border-ayten-line bg-white/60 px-3 py-1.5 text-xs font-medium text-ayten-ink-soft md:inline-flex">
+                  Admin envíos
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => void logout()}

@@ -40,7 +40,7 @@ export async function apiFetch<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const csrf = readCookie('ac_csrf');
+  const csrf = readCookie('as_csrf');
   if (csrf) headers.set('x-csrf-token', csrf);
 
   const response = await fetch(path, {

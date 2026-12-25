@@ -25,9 +25,6 @@ export interface CatalogProduct {
   name: string;
   description: string;
   sku: string | null;
-  priceCents: number;
-  compareAtPriceCents: number | null;
-  stock: number;
   isActive: boolean;
   images: CatalogProductImage[];
 }
@@ -88,7 +85,6 @@ async function internalRequest<T>(
       body.details,
     );
   }
-
   return payload as T;
 }
 
@@ -155,35 +151,4 @@ export async function getCatalogWithSync(business: BusinessRow): Promise<Catalog
     }
     throw error;
   }
-}
-
-export async function reserveStock(params: {
-  platformBusinessId: string;
-  externalRef: string;
-  items: Array<{ productId: string; quantity: number }>;
-}) {
-  return internalRequest<{ ok: true; idempotent: boolean; status: string }>(
-    '/api/internal/stock/reservations',
-    { method: 'POST', body: params },
-  );
-}
-
-export async function commitStock(params: {
-  platformBusinessId: string;
-  externalRef: string;
-}) {
-  return internalRequest<{ ok: true; status: string }>(
-    `/api/internal/stock/reservations/${encodeURIComponent(params.externalRef)}/commit`,
-    { method: 'POST', body: { platformBusinessId: params.platformBusinessId } },
-  );
-}
-
-export async function releaseStock(params: {
-  platformBusinessId: string;
-  externalRef: string;
-}) {
-  return internalRequest<{ ok: true; status: string }>(
-    `/api/internal/stock/reservations/${encodeURIComponent(params.externalRef)}/release`,
-    { method: 'POST', body: { platformBusinessId: params.platformBusinessId } },
-  );
 }

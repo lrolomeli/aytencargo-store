@@ -8,7 +8,9 @@ import { queryOne } from './db/client';
 import { AppError } from './lib/errors';
 import { authRoutes } from './modules/auth/auth.routes';
 import { businessRoutes } from './modules/businesses/business.routes';
+import { deliveryRoutes } from './modules/delivery/delivery.routes';
 import { ordersRoutes } from './modules/orders/orders.routes';
+import { storeProductsRoutes } from './modules/store-products/store-products.routes';
 
 export async function buildApp() {
   const app = Fastify({
@@ -98,6 +100,8 @@ export async function buildApp() {
   await app.register(authRoutes);
   await app.register(businessRoutes);
   await app.register(ordersRoutes);
+  await app.register(storeProductsRoutes);
+  await app.register(deliveryRoutes);
 
   return app;
 }

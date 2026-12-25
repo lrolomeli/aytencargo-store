@@ -1,12 +1,13 @@
 import { env } from '../../config/env';
 import { query, queryOne } from '../../db/client';
 import { notFound } from '../../lib/errors';
-import { getCatalogWithSync } from '../../lib/catalog-client';
+import { getPublicStoreCatalog } from '../store-products/store-products.service';
 import type { BusinessRow } from '../../types/domain';
 
 const PUBLIC_BUSINESS_COLUMNS = `
-  id, slug, name, title, description, is_published, published_at,
-  pickup_enabled, delivery_enabled, is_active, created_at, updated_at
+  id, slug, name, title, description, pickup_address, contact_phone,
+  is_published, published_at, pickup_enabled, delivery_enabled, is_active,
+  created_at, updated_at
 `;
 
 function mapBusiness(business: BusinessRow) {
@@ -17,6 +18,8 @@ function mapBusiness(business: BusinessRow) {
     name: business.name,
     title: business.title,
     description: business.description,
+    pickupAddress: business.pickup_address,
+    contactPhone: business.contact_phone,
     isPublished: business.is_published,
     publishedAt: business.published_at?.toISOString() ?? null,
     pickupEnabled: business.pickup_enabled,
@@ -45,6 +48,7 @@ export async function getAdminBusiness(slug: string) {
     platformUrl: env.PLATFORM_URL,
     catalogUrl: env.CATALOG_URL,
     walletUrl: env.WALLET_URL,
+    restaurantUrl: env.RESTAURANT_URL,
     business: mapBusiness(business),
   };
 }
@@ -52,6 +56,8 @@ export async function getAdminBusiness(slug: string) {
 export interface UpdateStoreSettingsInput {
   title?: string;
   description?: string;
+  pickupAddress?: string;
+  contactPhone?: string;
   pickupEnabled?: boolean;
   deliveryEnabled?: boolean;
   isPublished?: boolean;
@@ -71,6 +77,8 @@ export async function updateStoreSettings(
   };
   if (input.title !== undefined) add('title', input.title.trim());
   if (input.description !== undefined) add('description', input.description.trim());
+  if (input.pickupAddress !== undefined) add('pickup_address', input.pickupAddress.trim());
+  if (input.contactPhone !== undefined) add('contact_phone', input.contactPhone.trim());
   if (input.pickupEnabled !== undefined) add('pickup_enabled', input.pickupEnabled);
   if (input.deliveryEnabled !== undefined) add('delivery_enabled', input.deliveryEnabled);
   if (input.isPublished !== undefined) {
@@ -122,17 +130,7 @@ export async function getPublicStore(slug: string) {
   const business = await findBusinessBySlug(slug, { publicOnly: true });
   if (!business) throw notFound('STORE_NOT_FOUND', 'Esta tienda no está disponible');
 
-  let catalog;
-  try {
-    catalog = await getCatalogWithSync(business);
-  } catch (error) {
-    // La tienda sigue disponible aunque Catálogo no responda; el panel mostrará el error.
-    if (error && typeof error === 'object' && 'statusCode' in error && (error as { statusCode: number }).statusCode === 503) {
-      catalog = { business: null, categories: [], products: [] } as never;
-    } else {
-      throw error;
-    }
-  }
+  const catalog = await getPublicStoreCatalog(business);
 
   return {
     business: {
@@ -142,10 +140,12 @@ export async function getPublicStore(slug: string) {
       name: business.name,
       title: business.title || business.name,
       description: business.description,
+      pickupAddress: business.pickup_address,
+      contactPhone: business.contact_phone,
       pickupEnabled: business.pickup_enabled,
       deliveryEnabled: business.delivery_enabled,
     },
-    categories: catalog.categories ?? [],
-    products: catalog.products ?? [],
+    categories: catalog.categories,
+    products: catalog.products,
   };
 }

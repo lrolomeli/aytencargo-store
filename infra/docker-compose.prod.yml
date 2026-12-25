@@ -38,6 +38,8 @@ services:
       PLATFORM_URL: https://aytencargo.com
       CATALOG_URL: https://catalogo.aytencargo.com
       WALLET_URL: https://wallet.aytencargo.com
+      RESTAURANT_URL: https://restaurante.aytencargo.com
+      DELIVERY_ADMIN_EMAILS: ${DELIVERY_ADMIN_EMAILS:-}
       CATALOG_INTERNAL_TOKEN: ${CATALOG_INTERNAL_TOKEN:?Set CATALOG_INTERNAL_TOKEN in .env}
       OIDC_ISSUER: https://auth.aytencargo.com/realms/aytencargo
       OIDC_CLIENT_ID: store

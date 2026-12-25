@@ -22,6 +22,8 @@ const envSchema = z.object({
   PLATFORM_URL: z.string().url().default('http://localhost:5174'),
   CATALOG_URL: z.string().url().default('http://localhost:3002'),
   WALLET_URL: z.string().url().default('https://wallet.aytencargo.com'),
+  RESTAURANT_URL: z.string().url().default('https://restaurante.aytencargo.com'),
+  DELIVERY_ADMIN_EMAILS: z.string().default(''),
   CATALOG_INTERNAL_TOKEN: z
     .string()
     .min(16)
@@ -73,6 +75,8 @@ export const env = {
   CATALOG_URL: parsed.data.CATALOG_URL.replace(/\/+$/, ''),
   PLATFORM_URL: parsed.data.PLATFORM_URL.replace(/\/+$/, ''),
   WALLET_URL: parsed.data.WALLET_URL.replace(/\/+$/, ''),
+  RESTAURANT_URL: parsed.data.RESTAURANT_URL.replace(/\/+$/, ''),
+  deliveryAdminEmails: parsed.data.DELIVERY_ADMIN_EMAILS.split(',').map((value) => value.trim().toLowerCase()).filter(Boolean),
   OIDC_REDIRECT_URI:
     parsed.data.OIDC_REDIRECT_URI ??
     `${parsed.data.APP_URL.replace(/\/$/, '')}/api/auth/callback`,
